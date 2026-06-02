@@ -1,0 +1,57 @@
+<!--<!DOCTYPE html>-->
+<!--<html lang="en">-->
+<!--<head>-->
+<!--    <meta charset="UTF-8">-->
+<!--    <title>Title</title>-->
+<!--</head>-->
+<!--<body>-->
+
+<!--</body>-->
+<!--</html>-->
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Rules</title>
+</head>
+<body>
+
+<h1>Rate Limit Rules</h1>
+
+<input id="ruleName"
+       placeholder="Rule Name">
+
+<br><br>
+
+<select id="algorithm">
+    <option>Token Bucket</option>
+    <option>Sliding Window</option>
+</select>
+
+<br><br>
+
+<input id="limitCount"
+       placeholder="Limit Count">
+
+<br><br>
+
+<input id="windowSeconds"
+       placeholder="Window Seconds">
+
+<br><br>
+
+<button onclick="saveRule()">
+    Save
+</button>
+
+<hr>
+
+<h2>All Rules</h2>
+
+<ul id="ruleList"></ul>
+
+<script src="app.js"></script>
+
+</body>
+</html>
