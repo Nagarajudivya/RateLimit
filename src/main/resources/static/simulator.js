@@ -10,7 +10,12 @@ async function simulate() {
         bucketCapacity:
             parseInt(
                 document.getElementById(
-                    "capacity").value)
+                    "capacity").value),
+
+        refillRate:
+            parseInt(
+                document.getElementById(
+                    "refillRate").value)
     };
 
     const response =

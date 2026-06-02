@@ -1,5 +1,6 @@
 package com.ratelimiting.demoRateLimiting.service;
 
+import com.ratelimiting.demoRateLimiting.algorithms.TokenBucket;
 import com.ratelimiting.demoRateLimiting.algorithms.TokenBucketService;
 import com.ratelimiting.demoRateLimiting.dto.*;
 import org.springframework.stereotype.Service;
@@ -22,16 +23,21 @@ public class SimulationService {
 
         int blocked = 0;
 
-        int[] tokens = {
-                request.getBucketCapacity()
-        };
+//        int[] tokens = {
+//                request.getBucketCapacity()
+//        };
+
+        TokenBucket bucket =
+                new TokenBucket(
+                        request.getBucketCapacity(),
+                        request.getRefillRate()
+                );
 
         for(int i=0;
             i<request.getTotalRequests();
             i++) {
 
-            if(tokenBucket.allowRequest(
-                    tokens)) {
+            if(bucket.allowRequest()) {
 
                 allowed++;
 
