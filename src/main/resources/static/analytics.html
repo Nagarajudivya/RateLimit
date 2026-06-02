@@ -1,0 +1,68 @@
+<!--<!DOCTYPE html>-->
+<!--<html lang="en">-->
+<!--<head>-->
+<!--    <meta charset="UTF-8">-->
+<!--    <title>Title</title>-->
+<!--</head>-->
+<!--<body>-->
+
+<!--</body>-->
+<!--</html>-->
+
+
+<!DOCTYPE html>
+<html>
+<head>
+
+    <title>Analytics Dashboard</title>
+
+    <style>
+
+        .card{
+            width:250px;
+            padding:20px;
+            margin:10px;
+            border:1px solid #ccc;
+            display:inline-block;
+            text-align:center;
+        }
+
+    </style>
+
+</head>
+<body>
+
+<h1>Traffic Analytics</h1>
+
+<button onclick="loadAnalytics()">
+    Load Analytics
+</button>
+
+<div class="card">
+
+    <h2>Total Requests</h2>
+
+    <h3 id="total"></h3>
+
+</div>
+
+<div class="card">
+
+    <h2>Allowed Requests</h2>
+
+    <h3 id="allowed"></h3>
+
+</div>
+
+<div class="card">
+
+    <h2>Blocked Requests</h2>
+
+    <h3 id="blocked"></h3>
+
+</div>
+
+<script src="analytics.js"></script>
+
+</body>
+</html>
