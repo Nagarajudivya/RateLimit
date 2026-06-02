@@ -1,6 +1,7 @@
 package com.ratelimiting.demoRateLimiting.controller;
 
 import com.ratelimiting.demoRateLimiting.dto.AnalyticsResponse;
+import com.ratelimiting.demoRateLimiting.entity.RequestLog;
 import com.ratelimiting.demoRateLimiting.service.AnalyticsService;
 import org.springframework.web.bind.annotation.*;
 
@@ -40,5 +41,13 @@ public class AnalyticsController {
     public List<Object[]> algorithms(){
 
         return service.getAlgorithmUsage();
+    }
+
+    @GetMapping("/recent")
+    public List<RequestLog>
+    recentRequests(){
+
+        return service
+                .getRecentRequests();
     }
 }

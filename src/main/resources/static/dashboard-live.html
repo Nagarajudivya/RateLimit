@@ -1,0 +1,129 @@
+<!--<!DOCTYPE html>-->
+<!--<html lang="en">-->
+<!--<head>-->
+<!--    <meta charset="UTF-8">-->
+<!--    <title>Title</title>-->
+<!--</head>-->
+<!--<body>-->
+
+<!--</body>-->
+<!--</html>-->
+
+<!DOCTYPE html>
+<html>
+<head>
+
+    <title>
+        Live Dashboard
+    </title>
+
+    <style>
+
+        body{
+            font-family:Arial;
+            margin:20px;
+        }
+
+        .card{
+
+            display:inline-block;
+
+            width:200px;
+
+            padding:20px;
+
+            margin:10px;
+
+            border:1px solid #ddd;
+
+            border-radius:10px;
+
+            text-align:center;
+        }
+
+        table{
+
+            width:100%;
+
+            border-collapse:collapse;
+        }
+
+        th,td{
+
+            border:1px solid gray;
+
+            padding:10px;
+        }
+
+    </style>
+
+</head>
+<body>
+
+<h1>
+    Live Traffic Dashboard
+</h1>
+
+<div class="card">
+
+    <h3>Total</h3>
+
+    <h2 id="total">
+        0
+    </h2>
+
+</div>
+
+<div class="card">
+
+    <h3>Allowed</h3>
+
+    <h2 id="allowed">
+        0
+    </h2>
+
+</div>
+
+<div class="card">
+
+    <h3>Blocked</h3>
+
+    <h2 id="blocked">
+        0
+    </h2>
+
+</div>
+
+<hr>
+
+<h2>
+    Recent Requests
+</h2>
+
+<table>
+
+    <thead>
+
+    <tr>
+
+        <th>ID</th>
+        <th>User</th>
+        <th>IP</th>
+        <th>Algorithm</th>
+        <th>Status</th>
+        <th>Time</th>
+
+    </tr>
+
+    </thead>
+
+    <tbody id="requestTable">
+
+    </tbody>
+
+</table>
+
+<script src="live-dashboard.js"></script>
+
+</body>
+</html>

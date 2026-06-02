@@ -59,4 +59,8 @@ GROUP BY r.algorithm
 ORDER BY COUNT(r) DESC
 """)
     List<Object[]> getAlgorithmUsage();
+
+
+    List<RequestLog>
+    findTop10ByOrderByRequestTimeDesc();
 }

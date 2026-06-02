@@ -1,6 +1,7 @@
 package com.ratelimiting.demoRateLimiting.service;
 
 import com.ratelimiting.demoRateLimiting.dto.AnalyticsResponse;
+import com.ratelimiting.demoRateLimiting.entity.RequestLog;
 import com.ratelimiting.demoRateLimiting.repository.RequestLogRepository;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -29,6 +30,13 @@ public class AnalyticsService {
     public List<Object[]> getAlgorithmUsage(){
 
         return repository.getAlgorithmUsage();
+    }
+
+    public List<RequestLog>
+    getRecentRequests(){
+
+        return repository
+                .findTop10ByOrderByRequestTimeDesc();
     }
 
     public AnalyticsResponse getAnalytics() {
