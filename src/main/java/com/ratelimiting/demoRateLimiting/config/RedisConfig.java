@@ -1,31 +1,77 @@
+//package com.ratelimiting.demoRateLimiting.config;
+//
+//import org.springframework.context.annotation.*;
+//        import org.springframework.data.redis.connection.*;
+//        import org.springframework.data.redis.connection.lettuce.*;
+//        import org.springframework.data.redis.core.*;
+//
+//@Configuration
+//public class RedisConfig {
+//
+//    @Bean
+//    public RedisConnectionFactory
+//    redisConnectionFactory() {
+//
+//        return new LettuceConnectionFactory();
+//    }
+//
+//    @Bean
+//    public RedisTemplate<String,Object>
+//    redisTemplate(
+//            RedisConnectionFactory factory){
+//
+//        RedisTemplate<String,Object>
+//                template =
+//                new RedisTemplate<>();
+//
+//        template.setConnectionFactory(
+//                factory);
+//
+//        return template;
+//    }
+//}
+
+
 package com.ratelimiting.demoRateLimiting.config;
 
-import org.springframework.context.annotation.*;
-        import org.springframework.data.redis.connection.*;
-        import org.springframework.data.redis.connection.lettuce.*;
-        import org.springframework.data.redis.core.*;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.data.redis.connection.RedisConnectionFactory;
+import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 @Configuration
 public class RedisConfig {
 
     @Bean
-    public RedisConnectionFactory
-    redisConnectionFactory() {
+    public RedisConnectionFactory redisConnectionFactory() {
 
         return new LettuceConnectionFactory();
     }
 
     @Bean
-    public RedisTemplate<String,Object>
-    redisTemplate(
-            RedisConnectionFactory factory){
+    public RedisTemplate<String, String> redisTemplate(
+            RedisConnectionFactory factory) {
 
-        RedisTemplate<String,Object>
-                template =
+        RedisTemplate<String, String> template =
                 new RedisTemplate<>();
 
-        template.setConnectionFactory(
-                factory);
+        template.setConnectionFactory(factory);
+
+        template.setKeySerializer(
+                new StringRedisSerializer());
+
+        template.setHashKeySerializer(
+                new StringRedisSerializer());
+
+        template.setValueSerializer(
+                new StringRedisSerializer());
+
+        template.setHashValueSerializer(
+                new StringRedisSerializer());
+
+        template.afterPropertiesSet();
 
         return template;
     }

@@ -6,11 +6,11 @@ import org.springframework.data.redis.core.*;
 @Service
 public class RedisTokenBucketService {
 
-    private final RedisTemplate<String,Object>
+    private final RedisTemplate<String,String>
             redisTemplate;
 
     public RedisTokenBucketService(
-            RedisTemplate<String,Object>
+            RedisTemplate<String,String>
                     redisTemplate) {
 
         this.redisTemplate = redisTemplate;
@@ -45,7 +45,10 @@ public class RedisTokenBucketService {
             tokens--;
 
             redisTemplate.opsForValue()
-                    .set(key,tokens);
+                    .set(key, String.valueOf(tokens));
+
+//            redisTemplate.opsForValue()
+//                    .set(key,tokens);
 
             return true;
         }
