@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Endpoint Rules</title>
+</head>
+<body>
+
+<h1>Endpoint Rule Management</h1>
+
+<input id="endpoint"
+       placeholder="/api/payments">
+
+<input id="limitCount"
+       type="number"
+       placeholder="Limit">
+
+<input id="windowSeconds"
+       type="number"
+       placeholder="Window">
+
+<select id="algorithm">
+    <option>TOKEN_BUCKET</option>
+    <option>SLIDING_WINDOW</option>
+</select>
+
+<button onclick="createRule()">
+    Create Rule
+</button>
+
+<hr>
+
+<button onclick="loadRules()">
+    Load Rules
+</button>
+
+<pre id="result"></pre>
+
+<script src="endpoint-rules.js"></script>
+
+</body>
+</html>

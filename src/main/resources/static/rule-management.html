@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Rule Management</title>
+</head>
+<body>
+
+<h1>Create Rule</h1>
+
+<input id="ruleName" placeholder="Rule Name">
+
+<select id="algorithm">
+    <option>TOKEN_BUCKET</option>
+    <option>SLIDING_WINDOW</option>
+</select>
+
+<input id="limitCount"
+       type="number"
+       placeholder="Limit">
+
+<input id="windowSeconds"
+       type="number"
+       placeholder="Window">
+
+<button onclick="createRule()">
+    Create Rule
+</button>
+
+<hr>
+
+<h2>Available Rules</h2>
+
+<button onclick="loadRules()">
+    Load Rules
+</button>
+
+<pre id="rules"></pre>
+
+<hr>
+
+<h2>Assign Rule</h2>
+
+<input id="userId"
+       placeholder="User">
+
+<input id="ruleId"
+       placeholder="Rule Id">
+
+<button onclick="assignRule()">
+    Assign
+</button>
+
+<hr>
+
+<h2>Check User Rule</h2>
+
+<input id="searchUser"
+       placeholder="User">
+
+<button onclick="searchRule()">
+    Search
+</button>
+
+<pre id="result"></pre>
+
+<script src="rule-management.js"></script>
+
+</body>
+</html>
