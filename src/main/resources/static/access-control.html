@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>
+        Access Control
+    </title>
+</head>
+<body>
+
+<h1>
+    Blacklist / Whitelist
+</h1>
+
+<select id="type">
+    <option>USER</option>
+    <option>IP</option>
+</select>
+
+<input id="value"
+       placeholder="Value">
+
+<select id="status">
+    <option>BLACKLIST</option>
+    <option>WHITELIST</option>
+</select>
+
+<button onclick="save()">
+    Save
+</button>
+
+<hr>
+
+<button onclick="loadData()">
+    Load Entries
+</button>
+
+<pre id="result"></pre>
+
+<script src="access-control.js"></script>
+
+</body>
+</html>
