@@ -1,56 +1,300 @@
+<!--<!DOCTYPE html>-->
+<!--<html>-->
+<!--<head>-->
+
+<!--    <title>Analytics Dashboard</title>-->
+
+<!--    <style>-->
+
+<!--        .card{-->
+<!--            width:250px;-->
+<!--            padding:20px;-->
+<!--            margin:10px;-->
+<!--            border:1px solid #ccc;-->
+<!--            display:inline-block;-->
+<!--            text-align:center;-->
+<!--        }-->
+
+<!--    </style>-->
+
+<!--</head>-->
+<!--<body>-->
+
+<!--<h1>Traffic Analytics</h1>-->
+
+<!--<button onclick="loadAnalytics()">-->
+<!--    Load Analytics-->
+<!--</button>-->
+
+<!--<div class="card">-->
+
+<!--    <h2>Total Requests</h2>-->
+
+<!--    <h3 id="total"></h3>-->
+
+<!--</div>-->
+
+<!--<div class="card">-->
+
+<!--    <h2>Allowed Requests</h2>-->
+
+<!--    <h3 id="allowed"></h3>-->
+
+<!--</div>-->
+
+<!--<div class="card">-->
+
+<!--    <h2>Blocked Requests</h2>-->
+
+<!--    <h3 id="blocked"></h3>-->
+
+<!--</div>-->
+
+<!--<script src="analytics.js"></script>-->
+
+<!--</body>-->
+<!--</html>-->
+
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-
-    <title>Analytics Dashboard</title>
-
-    <style>
-
-        .card{
-            width:250px;
-            padding:20px;
-            margin:10px;
-            border:1px solid #ccc;
-            display:inline-block;
-            text-align:center;
-        }
-
-    </style>
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics — RateShield</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
 <body>
+<div class="app-layout">
+    <div id="sidebar-mount"></div>
+    <div class="main-content">
+        <div id="header-mount"></div>
+        <main class="page-body">
 
-<h1>Traffic Analytics</h1>
+            <!-- KPI row -->
+            <div class="kpi-grid animate-in">
+                <div class="kpi-card accent-blue">
+                    <div class="kpi-top"><span class="kpi-label">Total Requests</span>
+                        <span class="kpi-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span>
+                    </div>
+                    <div class="kpi-value" id="kpi-total">—</div>
+                    <div class="kpi-meta"><span class="kpi-trend up">All time</span></div>
+                </div>
+                <div class="kpi-card accent-green">
+                    <div class="kpi-top"><span class="kpi-label">Allowed</span>
+                        <span class="kpi-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></span>
+                    </div>
+                    <div class="kpi-value" id="kpi-allowed">—</div>
+                    <div class="kpi-meta"><span class="kpi-trend up" id="pass-pct">—</span></div>
+                </div>
+                <div class="kpi-card accent-red">
+                    <div class="kpi-top"><span class="kpi-label">Blocked</span>
+                        <span class="kpi-icon red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg></span>
+                    </div>
+                    <div class="kpi-value" id="kpi-blocked">—</div>
+                    <div class="kpi-meta"><span class="kpi-trend down" id="block-pct">—</span></div>
+                </div>
+                <div class="kpi-card accent-amber">
+                    <div class="kpi-top"><span class="kpi-label">Block Rate</span>
+                        <span class="kpi-icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg></span>
+                    </div>
+                    <div class="kpi-value" id="kpi-rate">—%</div>
+                    <div class="kpi-meta"><span class="kpi-trend up">System health</span></div>
+                </div>
+            </div>
 
-<button onclick="loadAnalytics()">
-    Load Analytics
-</button>
+            <!-- Charts row -->
+            <div class="two-col animate-in animate-in-1">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="section-title">Allow vs Block Split</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:28px;">
+                        <div style="width:160px;height:160px;flex-shrink:0;position:relative;">
+                            <canvas id="splitChart"></canvas>
+                            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;">
+                                <span id="split-pct" style="font-size:20px;font-weight:700;color:var(--c-text-1)">—</span>
+                                <span style="font-size:10px;color:var(--c-text-3)">pass rate</span>
+                            </div>
+                        </div>
+                        <div style="flex:1;">
+                            <div style="margin-bottom:16px">
+                                <div style="font-size:12px;color:var(--c-text-3);margin-bottom:4px">Allowed</div>
+                                <div class="bar-track" style="height:10px"><div class="bar-fill" id="bar-allowed" style="width:0%"></div></div>
+                                <div style="font-size:13px;font-weight:600;margin-top:4px" id="val-allowed">—</div>
+                            </div>
+                            <div>
+                                <div style="font-size:12px;color:var(--c-text-3);margin-bottom:4px">Blocked</div>
+                                <div class="bar-track" style="height:10px"><div class="bar-fill red" id="bar-blocked" style="width:0%"></div></div>
+                                <div style="font-size:13px;font-weight:600;margin-top:4px" id="val-blocked">—</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-<div class="card">
+                <div class="card">
+                    <div class="card-header"><div class="section-title">Algorithm Distribution</div></div>
+                    <div class="chart-area"><canvas id="algoBarChart"></canvas></div>
+                </div>
+            </div>
 
-    <h2>Total Requests</h2>
+            <!-- Tables -->
+            <div class="two-col animate-in animate-in-2">
+                <!-- Top Users -->
+                <div class="card" style="padding:0;overflow:hidden;">
+                    <div style="padding:18px 20px 14px;border-bottom:1px solid var(--c-border);">
+                        <div class="section-title">Top Users by Request Count</div>
+                    </div>
+                    <table class="data-table" id="users-table">
+                        <thead>
+                        <tr>
+                            <th>#</th><th>User ID</th><th>Requests</th><th>Share</th>
+                        </tr>
+                        </thead>
+                        <tbody id="users-tbody"></tbody>
+                    </table>
+                </div>
 
-    <h3 id="total"></h3>
+                <!-- Top IPs -->
+                <div class="card" style="padding:0;overflow:hidden;">
+                    <div style="padding:18px 20px 14px;border-bottom:1px solid var(--c-border);">
+                        <div class="section-title">Top IP Addresses</div>
+                    </div>
+                    <table class="data-table" id="ips-table">
+                        <thead>
+                        <tr>
+                            <th>#</th><th>IP Address</th><th>Requests</th><th>Share</th>
+                        </tr>
+                        </thead>
+                        <tbody id="ips-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
 
+        </main>
+    </div>
 </div>
+<div id="toast-container" class="toast-container"></div>
+<script src="app.js"></script>
+<script>
+    document.getElementById('sidebar-mount').innerHTML = buildSidebar('analytics');
+    document.getElementById('header-mount').innerHTML  = buildHeader('Analytics', 'Deep-dive into traffic patterns and usage statistics');
 
-<div class="card">
+    async function loadAll() {
+        try {
+            const [analytics, users, ips, algos] = await Promise.all([
+                Endpoints.analytics(),
+                Endpoints.topUsers(),
+                Endpoints.topIps(),
+                Endpoints.algorithms()
+            ]);
 
-    <h2>Allowed Requests</h2>
+            const total = analytics.totalRequests || 1;
+            const allowed = analytics.allowedRequests || 0;
+            const blocked = analytics.blockedRequests || 0;
+            const passRate = ((allowed / total) * 100).toFixed(1);
+            const blockRate = ((blocked / total) * 100).toFixed(1);
 
-    <h3 id="allowed"></h3>
+            animateCount(document.getElementById('kpi-total'), total);
+            animateCount(document.getElementById('kpi-allowed'), allowed);
+            animateCount(document.getElementById('kpi-blocked'), blocked);
+            document.getElementById('kpi-rate').textContent = blockRate + '%';
+            document.getElementById('pass-pct').textContent = passRate + '% pass rate';
+            document.getElementById('block-pct').textContent = blockRate + '% block rate';
 
-</div>
+            // Split chart
+            document.getElementById('split-pct').textContent = passRate + '%';
+            document.getElementById('bar-allowed').style.width = passRate + '%';
+            document.getElementById('bar-blocked').style.width = blockRate + '%';
+            document.getElementById('val-allowed').textContent = allowed.toLocaleString();
+            document.getElementById('val-blocked').textContent = blocked.toLocaleString();
 
-<div class="card">
+            new Chart(document.getElementById('splitChart').getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    datasets: [{
+                        data: [allowed, blocked],
+                        backgroundColor: ['#22C55E', '#EF4444'],
+                        borderWidth: 0, hoverOffset: 4
+                    }],
+                    labels: ['Allowed', 'Blocked']
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: true, cutout: '72%',
+                    plugins: { legend: { display: false }, tooltip: { backgroundColor: '#0F172A', titleColor: '#fff', bodyColor: '#94A3B8', padding: 10, cornerRadius: 8 } }
+                }
+            });
 
-    <h2>Blocked Requests</h2>
+            // Algo bar chart
+            const algoLabels = algos.map(d => fmtAlgo(Array.isArray(d) ? d[0] : d.algorithm));
+            const algoVals   = algos.map(d => Array.isArray(d) ? Number(d[1]) : Number(d.requestCount));
+            new Chart(document.getElementById('algoBarChart').getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: algoLabels,
+                    datasets: [{
+                        label: 'Requests',
+                        data: algoVals,
+                        backgroundColor: ['#22C55E', '#3B82F6', '#F59E0B', '#EF4444'],
+                        borderRadius: 8, borderSkipped: false
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: { backgroundColor: '#0F172A', titleColor: '#fff', bodyColor: '#94A3B8', padding: 10, cornerRadius: 8 } },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { font: { family: 'DM Sans', size: 12 }, color: '#64748B' } },
+                        y: { grid: { color: 'rgba(226,232,240,.5)' }, ticks: { font: { family: 'DM Sans', size: 11 }, color: '#94A3B8' }, beginAtZero: true }
+                    }
+                }
+            });
 
-    <h3 id="blocked"></h3>
+            // Top users table
+            const totalUsersReqs = users.reduce((s, r) => s + (Array.isArray(r) ? Number(r[1]) : Number(r.requestCount || 0)), 0) || 1;
+            document.getElementById('users-tbody').innerHTML = users.map((row, i) => {
+                const user  = Array.isArray(row) ? row[0] : (row.userId || '—');
+                const count = Array.isArray(row) ? Number(row[1]) : Number(row.requestCount || 0);
+                const share = ((count / totalUsersReqs) * 100).toFixed(1);
+                return `<tr>
+          <td><span style="color:var(--c-text-3);font-size:12px">${i+1}</span></td>
+          <td><span style="font-weight:500">${user}</span></td>
+          <td>${count.toLocaleString()}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="bar-track" style="width:80px;height:5px"><div class="bar-fill" style="width:${share}%"></div></div>
+              <span style="font-size:12px;color:var(--c-text-3)">${share}%</span>
+            </div>
+          </td>
+        </tr>`;
+            }).join('');
 
-</div>
+            // Top IPs table
+            const totalIpReqs = ips.reduce((s, r) => s + (Array.isArray(r) ? Number(r[1]) : Number(r.requestCount || 0)), 0) || 1;
+            document.getElementById('ips-tbody').innerHTML = ips.map((row, i) => {
+                const ip    = Array.isArray(row) ? row[0] : (row.ipAddress || '—');
+                const count = Array.isArray(row) ? Number(row[1]) : Number(row.requestCount || 0);
+                const share = ((count / totalIpReqs) * 100).toFixed(1);
+                return `<tr>
+          <td><span style="color:var(--c-text-3);font-size:12px">${i+1}</span></td>
+          <td><span class="mono" style="font-size:12px">${ip}</span></td>
+          <td>${count.toLocaleString()}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="bar-track" style="width:80px;height:5px"><div class="bar-fill blue" style="width:${share}%"></div></div>
+              <span style="font-size:12px;color:var(--c-text-3)">${share}%</span>
+            </div>
+          </td>
+        </tr>`;
+            }).join('');
 
-<script src="analytics.js"></script>
+        } catch (e) {
+            toast('Failed to load analytics: ' + e.message, 'danger');
+        }
+    }
 
+    loadAll();
+    setInterval(loadAll, 15000);
+</script>
 </body>
 </html>

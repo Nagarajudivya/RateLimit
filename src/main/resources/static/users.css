@@ -1,0 +1,163 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    background:#f8fafc;
+    padding:30px;
+    color:#1e293b;
+}
+
+.container{
+    max-width:1300px;
+    margin:auto;
+}
+
+.header{
+    margin-bottom:25px;
+}
+
+.header h1{
+    font-size:32px;
+    margin-bottom:5px;
+}
+
+.header p{
+    color:#64748b;
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:20px;
+    margin-bottom:25px;
+}
+
+.stat-card{
+    background:white;
+    padding:25px;
+    border-radius:18px;
+    box-shadow:0 10px 25px rgba(0,0,0,.05);
+}
+
+.stat-card h3{
+    color:#64748b;
+    font-size:14px;
+}
+
+.stat-card h2{
+    margin-top:10px;
+    font-size:30px;
+    color:#22c55e;
+}
+
+.card{
+    background:white;
+    padding:25px;
+    border-radius:18px;
+    box-shadow:0 10px 25px rgba(0,0,0,.05);
+    margin-bottom:25px;
+}
+
+.form-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:15px;
+    margin-top:20px;
+    margin-bottom:20px;
+}
+
+.form-grid input{
+    padding:14px;
+    border:1px solid #d1d5db;
+    border-radius:12px;
+    outline:none;
+}
+
+.form-grid input:focus{
+    border-color:#22c55e;
+}
+
+.btn{
+    background:#22c55e;
+    color:white;
+    border:none;
+    padding:14px 22px;
+    border-radius:12px;
+    cursor:pointer;
+    font-weight:600;
+}
+
+.btn:hover{
+    background:#16a34a;
+}
+
+.table-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+}
+
+.table-header input{
+    padding:12px;
+    border:1px solid #d1d5db;
+    border-radius:12px;
+    width:250px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+thead{
+    background:#ecfdf5;
+}
+
+th{
+    color:#166534;
+}
+
+th,td{
+    padding:15px;
+    text-align:left;
+}
+
+tr{
+    border-bottom:1px solid #e5e7eb;
+}
+
+tbody tr:hover{
+    background:#f0fdf4;
+}
+
+.badge{
+    background:#dcfce7;
+    color:#166534;
+    padding:6px 12px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:600;
+}
+
+.avatar{
+    width:36px;
+    height:36px;
+    background:#22c55e;
+    color:white;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:50%;
+    font-weight:bold;
+}
+
+.user-info{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}

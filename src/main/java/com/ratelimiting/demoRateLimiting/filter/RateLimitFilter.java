@@ -77,7 +77,6 @@ public class RateLimitFilter
             String ip =
                     request.getRemoteAddr();
 
-
             if(userId != null &&
                     accessControlService.isBlocked(
                             "USER",
@@ -91,7 +90,6 @@ public class RateLimitFilter
                 return;
             }
 
-
             if(accessControlService.isBlocked(
                     "IP",
                     ip)) {
@@ -104,6 +102,17 @@ public class RateLimitFilter
                 return;
             }
 
+            if(!accessControlService.isWhitelisted(
+                    "IP",
+                    ip)) {
+
+                response.setStatus(403);
+
+                response.getWriter()
+                        .write("IP Not Authorized");
+
+                return;
+            }
 
             boolean allowed =
                     service.allowRequest(
@@ -122,31 +131,6 @@ public class RateLimitFilter
             }
         }
 
-//        if(uri.startsWith("/api/sliding")
-//                || uri.startsWith("/api/rate-limit")
-//                || uri.startsWith("/api/test")) {
-//
-//            String ip =
-//                    request.getRemoteAddr();
-//
-//            boolean allowed =
-//                    service.allowRequest(
-//                            "ip:" + ip,
-//                            100
-//                    );
-//
-//            if(!allowed){
-//
-//                response.setStatus(429);
-//
-//                response.getWriter()
-//                        .write(
-//                                "Too Many Requests"
-//                        );
-//
-//                return;
-//            }
-//        }
 
         filterChain.doFilter(
                 request,

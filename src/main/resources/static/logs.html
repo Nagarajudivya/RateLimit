@@ -1,36 +1,120 @@
+<!--<!DOCTYPE html>-->
+<!--<html>-->
+<!--<head>-->
+<!--    <title>Request Logs</title>-->
+<!--</head>-->
+<!--<body>-->
+
+<!--<h1>Request Logs</h1>-->
+
+<!--<button onclick="loadLogs()">-->
+<!--    Load Logs-->
+<!--</button>-->
+
+<!--<table border="1">-->
+
+<!--    <thead>-->
+
+<!--    <tr>-->
+<!--        <th>ID</th>-->
+<!--        <th>User</th>-->
+<!--        <th>IP</th>-->
+<!--        <th>Algorithm</th>-->
+<!--        <th>Status</th>-->
+<!--        <th>Time</th>-->
+<!--    </tr>-->
+
+<!--    </thead>-->
+
+<!--    <tbody id="logsTable">-->
+
+<!--    </tbody>-->
+
+<!--</table>-->
+
+<!--<script src="logs.js"></script>-->
+
+<!--</body>-->
+<!--</html>-->
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Request Logs</title>
+
+    <link rel="stylesheet" href="logs.css">
 </head>
 <body>
 
-<h1>Request Logs</h1>
+<div class="container">
 
-<button onclick="loadLogs()">
-    Load Logs
-</button>
+    <div class="header">
+        <h1>Request Logs</h1>
+        <p>Monitor API traffic and rate limiting activity</p>
+    </div>
 
-<table border="1">
+    <!-- Stats Cards -->
+    <div class="stats">
 
-    <thead>
+        <div class="stat-card">
+            <h3>Total Requests</h3>
+            <h2 id="totalLogs">0</h2>
+        </div>
 
-    <tr>
-        <th>ID</th>
-        <th>User</th>
-        <th>IP</th>
-        <th>Algorithm</th>
-        <th>Status</th>
-        <th>Time</th>
-    </tr>
+        <div class="stat-card green">
+            <h3>Allowed</h3>
+            <h2 id="allowedCount">0</h2>
+        </div>
 
-    </thead>
+        <div class="stat-card red">
+            <h3>Blocked</h3>
+            <h2 id="blockedCount">0</h2>
+        </div>
 
-    <tbody id="logsTable">
+    </div>
 
-    </tbody>
+    <div class="card">
 
-</table>
+        <div class="toolbar">
+
+            <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search user, IP or algorithm..."
+                    onkeyup="filterLogs()">
+
+            <button
+                    class="btn"
+                    onclick="loadLogs()">
+                Refresh Logs
+            </button>
+
+        </div>
+
+        <table>
+
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>User</th>
+                <th>IP Address</th>
+                <th>Algorithm</th>
+                <th>Status</th>
+                <th>Request Time</th>
+            </tr>
+            </thead>
+
+            <tbody id="logsTable">
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
 
 <script src="logs.js"></script>
 

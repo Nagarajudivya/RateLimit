@@ -1,40 +1,146 @@
+<!--<!DOCTYPE html>-->
+<!--<html>-->
+<!--<head>-->
+<!--    <title>-->
+<!--        Access Control-->
+<!--    </title>-->
+<!--</head>-->
+<!--<body>-->
+
+<!--<h1>-->
+<!--    Blacklist / Whitelist-->
+<!--</h1>-->
+
+<!--<select id="type">-->
+<!--    <option>USER</option>-->
+<!--    <option>IP</option>-->
+<!--</select>-->
+
+<!--<input id="value"-->
+<!--       placeholder="Value">-->
+
+<!--<select id="status">-->
+<!--    <option>BLACKLIST</option>-->
+<!--    <option>WHITELIST</option>-->
+<!--</select>-->
+
+<!--<button onclick="save()">-->
+<!--    Save-->
+<!--</button>-->
+
+<!--<hr>-->
+
+<!--<button onclick="loadData()">-->
+<!--    Load Entries-->
+<!--</button>-->
+
+<!--<pre id="result"></pre>-->
+
+<!--<script src="access-control.js"></script>-->
+
+<!--</body>-->
+<!--</html>-->
+
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>
-        Access Control
-    </title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Access Control</title>
+    <link rel="stylesheet" href="access-control.css">
 </head>
 <body>
 
-<h1>
-    Blacklist / Whitelist
-</h1>
+<div class="container">
 
-<select id="type">
-    <option>USER</option>
-    <option>IP</option>
-</select>
+    <div class="header">
+        <h1>Access Control</h1>
+        <p>Manage Blacklist and Whitelist Entries</p>
+    </div>
 
-<input id="value"
-       placeholder="Value">
+    <div class="stats">
 
-<select id="status">
-    <option>BLACKLIST</option>
-    <option>WHITELIST</option>
-</select>
+        <div class="stat-card">
+            <h3>Total Entries</h3>
+            <h2 id="totalEntries">0</h2>
+        </div>
 
-<button onclick="save()">
-    Save
-</button>
+        <div class="stat-card green">
+            <h3>Whitelist</h3>
+            <h2 id="whiteCount">0</h2>
+        </div>
 
-<hr>
+        <div class="stat-card red">
+            <h3>Blacklist</h3>
+            <h2 id="blackCount">0</h2>
+        </div>
 
-<button onclick="loadData()">
-    Load Entries
-</button>
+    </div>
 
-<pre id="result"></pre>
+    <div class="card">
+
+        <h2>Add Entry</h2>
+
+        <div class="form-grid">
+
+            <select id="type">
+                <option>USER</option>
+                <option>IP</option>
+            </select>
+
+            <input
+                    id="value"
+                    placeholder="Enter User or IP">
+
+            <select id="status">
+                <option>WHITELIST</option>
+                <option>BLACKLIST</option>
+            </select>
+
+        </div>
+
+        <button
+                class="btn"
+                onclick="save()">
+            Save Entry
+        </button>
+
+    </div>
+
+    <div class="card">
+
+        <div class="table-header">
+
+            <h2>Access Entries</h2>
+
+            <input
+                    id="searchBox"
+                    placeholder="Search..."
+                    onkeyup="filterEntries()">
+
+        </div>
+
+        <table>
+
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Type</th>
+                <th>Value</th>
+                <th>Status</th>
+            </tr>
+            </thead>
+
+            <tbody id="entriesBody">
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
 
 <script src="access-control.js"></script>
 

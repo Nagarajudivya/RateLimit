@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — RateShield</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app-layout">
+
+    <!-- Sidebar (injected by JS) -->
+    <div id="sidebar-mount"></div>
+
+    <div class="main-content">
+        <!-- Header -->
+        <div id="header-mount"></div>
+
+        <main class="page-body">
+
+            <!-- KPI Cards -->
+            <div class="kpi-grid">
+                <div class="kpi-card accent-blue animate-in">
+                    <div class="kpi-top">
+                        <span class="kpi-label">Total Requests</span>
+                        <span class="kpi-icon blue">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            </span>
+                    </div>
+                    <div class="kpi-value" id="kpi-total">—</div>
+                    <div class="kpi-meta">
+                        <span class="kpi-trend up" id="kpi-total-trend">↑ Loading</span>
+                        <span>vs last period</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card accent-green animate-in animate-in-1">
+                    <div class="kpi-top">
+                        <span class="kpi-label">Allowed Requests</span>
+                        <span class="kpi-icon green">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </span>
+                    </div>
+                    <div class="kpi-value" id="kpi-allowed">—</div>
+                    <div class="kpi-meta">
+                        <span class="kpi-trend up" id="kpi-allowed-pct">—</span>
+                        <span>pass rate</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card accent-red animate-in animate-in-2">
+                    <div class="kpi-top">
+                        <span class="kpi-label">Blocked Requests</span>
+                        <span class="kpi-icon red">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+            </span>
+                    </div>
+                    <div class="kpi-value" id="kpi-blocked">—</div>
+                    <div class="kpi-meta">
+                        <span class="kpi-trend down" id="kpi-blocked-pct">—</span>
+                        <span>block rate</span>
+                    </div>
+                </div>
+
+                <div class="kpi-card accent-amber animate-in animate-in-3">
+                    <div class="kpi-top">
+                        <span class="kpi-label">Active Users</span>
+                        <span class="kpi-icon amber">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </span>
+                    </div>
+                    <div class="kpi-value" id="kpi-users">—</div>
+                    <div class="kpi-meta">
+                        <span class="kpi-trend up" id="kpi-users-sub">From DB</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="main-aside animate-in animate-in-1">
+                <!-- Traffic Over Time -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="section-title">Traffic Overview</div>
+                            <div class="section-subtitle">Allowed vs Blocked — last 7 intervals</div>
+                        </div>
+                        <div class="tab-bar">
+                            <button class="tab-item active">Live</button>
+                            <button class="tab-item">7D</button>
+                        </div>
+                    </div>
+                    <div class="chart-area">
+                        <canvas id="trafficChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Algorithm Donut -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="section-title">Algorithm Usage</div>
+                            <div class="section-subtitle">By request count</div>
+                        </div>
+                    </div>
+                    <div class="donut-wrap">
+                        <div style="width:140px;height:140px;flex-shrink:0;position:relative;">
+                            <canvas id="algoChart"></canvas>
+                            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;pointer-events:none;">
+                                <span id="algo-total" style="font-size:18px;font-weight:600;color:var(--c-text-1)">—</span>
+                                <span style="font-size:10px;color:var(--c-text-3)">total</span>
+                            </div>
+                        </div>
+                        <div class="donut-legend" id="algo-legend"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Row: Top Users + Top IPs + Recent Activity -->
+            <div class="three-col animate-in animate-in-2">
+
+                <!-- Top Users -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="section-title">Top Users</div>
+                        <a href="users.html" style="font-size:12px;color:var(--c-primary);font-weight:500;">View all →</a>
+                    </div>
+                    <div id="top-users-list"></div>
+                </div>
+
+                <!-- Top IPs -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="section-title">Top IP Addresses</div>
+                        <a href="access-control.html" style="font-size:12px;color:var(--c-primary);font-weight:500;">Manage →</a>
+                    </div>
+                    <div id="top-ips-list"></div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="section-title">Recent Activity</div>
+                        <a href="logs.html" style="font-size:12px;color:var(--c-primary);font-weight:500;">View logs →</a>
+                    </div>
+                    <div id="recent-activity" style="display:flex;flex-direction:column;gap:8px;"></div>
+                </div>
+
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<div id="toast-container" class="toast-container"></div>
+
+<script src="app.js"></script>
+<script>
+    // Inject sidebar + header
+    document.getElementById('sidebar-mount').innerHTML = buildSidebar('dashboard');
+    document.getElementById('header-mount').innerHTML  = buildHeader('Dashboard', 'Real-time overview of your rate limiting activity');
+
+    let trafficChart, algoChart;
+    const trafficHistory = { labels: [], allowed: [], blocked: [] };
+
+    async function loadKPIs() {
+        try {
+            const [analytics, users] = await Promise.all([
+                Endpoints.analytics(),
+                Endpoints.users()
+            ]);
+
+            animateCount(document.getElementById('kpi-total'), analytics.totalRequests);
+            animateCount(document.getElementById('kpi-allowed'), analytics.allowedRequests);
+            animateCount(document.getElementById('kpi-blocked'), analytics.blockedRequests);
+            animateCount(document.getElementById('kpi-users'), users.length);
+
+            const total = analytics.totalRequests || 1;
+            const passRate = ((analytics.allowedRequests / total) * 100).toFixed(1);
+            const blockRate = ((analytics.blockedRequests / total) * 100).toFixed(1);
+
+            document.getElementById('kpi-allowed-pct').textContent = `${passRate}%`;
+            document.getElementById('kpi-blocked-pct').textContent = `${blockRate}%`;
+            document.getElementById('kpi-total-trend').textContent = `↑ ${total.toLocaleString()} total`;
+
+            updateTrafficChart(analytics);
+
+        } catch (e) {
+            toast('Failed to load analytics: ' + e.message, 'danger');
+        }
+    }
+
+    function updateTrafficChart(data) {
+        const now = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        trafficHistory.labels.push(now);
+        trafficHistory.allowed.push(data.allowedRequests);
+        trafficHistory.blocked.push(data.blockedRequests);
+        if (trafficHistory.labels.length > 8) {
+            trafficHistory.labels.shift();
+            trafficHistory.allowed.shift();
+            trafficHistory.blocked.shift();
+        }
+        if (trafficChart) trafficChart.update();
+    }
+
+    function initTrafficChart() {
+        const ctx = document.getElementById('trafficChart').getContext('2d');
+        trafficChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: trafficHistory.labels,
+                datasets: [
+                    {
+                        label: 'Allowed',
+                        data: trafficHistory.allowed,
+                        borderColor: '#22C55E',
+                        backgroundColor: 'rgba(34,197,94,.08)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 3,
+                        pointBackgroundColor: '#22C55E',
+                        borderWidth: 2
+                    },
+                    {
+                        label: 'Blocked',
+                        data: trafficHistory.blocked,
+                        borderColor: '#EF4444',
+                        backgroundColor: 'rgba(239,68,68,.06)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 3,
+                        pointBackgroundColor: '#EF4444',
+                        borderWidth: 2
+                    }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { position: 'top', labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, font: { family: 'DM Sans', size: 12 }, color: '#64748B' } },
+                    tooltip: {
+                        backgroundColor: '#0F172A',
+                        titleColor: '#fff',
+                        bodyColor: '#94A3B8',
+                        padding: 10,
+                        cornerRadius: 8
+                    }
+                },
+                scales: {
+                    x: { grid: { color: 'rgba(226,232,240,.5)' }, ticks: { font: { family: 'DM Sans', size: 11 }, color: '#94A3B8' } },
+                    y: { grid: { color: 'rgba(226,232,240,.5)' }, ticks: { font: { family: 'DM Sans', size: 11 }, color: '#94A3B8' }, beginAtZero: true }
+                }
+            }
+        });
+    }
+
+    async function loadAlgorithms() {
+        try {
+            const data = await Endpoints.algorithms();
+            const colors = ['#22C55E', '#3B82F6', '#F59E0B', '#EF4444', '#8B5CF6'];
+            const labels = data.map(d => Array.isArray(d) ? d[0] : d.algorithm);
+            const values = data.map(d => Array.isArray(d) ? Number(d[1]) : Number(d.requestCount));
+            const total = values.reduce((a, b) => a + b, 0);
+
+            document.getElementById('algo-total').textContent = total.toLocaleString();
+
+            const ctx = document.getElementById('algoChart').getContext('2d');
+            algoChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels,
+                    datasets: [{ data: values, backgroundColor: colors.slice(0, values.length), borderWidth: 0, hoverOffset: 4 }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: true,
+                    cutout: '68%',
+                    plugins: { legend: { display: false }, tooltip: {
+                            backgroundColor: '#0F172A', titleColor: '#fff', bodyColor: '#94A3B8', padding: 10, cornerRadius: 8,
+                            callbacks: { label: (ctx) => ` ${ctx.label}: ${ctx.parsed.toLocaleString()}` }
+                        }}
+                }
+            });
+
+            document.getElementById('algo-legend').innerHTML = labels.map((lbl, i) => `
+        <div class="legend-item">
+          <span class="legend-dot" style="background:${colors[i] || '#ccc'}"></span>
+          <span class="legend-name">${fmtAlgo(lbl)}</span>
+          <span class="legend-val">${(values[i] || 0).toLocaleString()}</span>
+        </div>
+      `).join('');
+        } catch (e) {
+            document.getElementById('algo-legend').innerHTML = '<div class="text-muted text-sm">No algorithm data</div>';
+        }
+    }
+
+    async function loadTopUsers() {
+        try {
+            const data = await Endpoints.topUsers();
+            const container = document.getElementById('top-users-list');
+            if (!data.length) { container.innerHTML = '<div class="empty-state"><span>No data</span></div>'; return; }
+            const max = Array.isArray(data[0]) ? Number(data[0][1]) : Number(data[0].requestCount || 0);
+            container.innerHTML = data.slice(0, 5).map(row => {
+                const user  = Array.isArray(row) ? row[0] : (row.userId || row[0]);
+                const count = Array.isArray(row) ? Number(row[1]) : Number(row.requestCount || row[1]);
+                const pct   = max > 0 ? (count / max * 100).toFixed(0) : 0;
+                return `
+          <div class="bar-row">
+            <span class="bar-label" style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${user}">${user}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+            <span class="bar-value">${count.toLocaleString()}</span>
+          </div>`;
+            }).join('');
+        } catch (e) {
+            document.getElementById('top-users-list').innerHTML = '<div class="text-muted text-sm" style="padding:8px">Failed to load</div>';
+        }
+    }
+
+    async function loadTopIps() {
+        try {
+            const data = await Endpoints.topIps();
+            const container = document.getElementById('top-ips-list');
+            if (!data.length) { container.innerHTML = '<div class="empty-state"><span>No data</span></div>'; return; }
+            const max = Array.isArray(data[0]) ? Number(data[0][1]) : Number(data[0].requestCount || 0);
+            container.innerHTML = data.slice(0, 5).map(row => {
+                const ip    = Array.isArray(row) ? row[0] : (row.ipAddress || row[0]);
+                const count = Array.isArray(row) ? Number(row[1]) : Number(row.requestCount || row[1]);
+                const pct   = max > 0 ? (count / max * 100).toFixed(0) : 0;
+                return `
+          <div class="bar-row">
+            <span class="bar-label mono" style="font-size:11.5px">${ip}</span>
+            <div class="bar-track"><div class="bar-fill blue" style="width:${pct}%"></div></div>
+            <span class="bar-value">${count.toLocaleString()}</span>
+          </div>`;
+            }).join('');
+        } catch (e) {
+            document.getElementById('top-ips-list').innerHTML = '<div class="text-muted text-sm" style="padding:8px">Failed to load</div>';
+        }
+    }
+
+    async function loadRecentActivity() {
+        try {
+            const data = await Endpoints.recentLogs();
+            const container = document.getElementById('recent-activity');
+            if (!data.length) { container.innerHTML = '<div class="text-muted text-sm" style="padding:8px">No recent activity</div>'; return; }
+            container.innerHTML = data.slice(0, 6).map(log => `
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--c-border-light);">
+          ${statusChip(log.status)}
+          <span style="font-size:12.5px;color:var(--c-text-1);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${log.userId || '—'}</span>
+          <span style="font-size:11px;color:var(--c-text-3);font-family:var(--font-mono)">${fmtTime(log.requestTime)}</span>
+        </div>
+      `).join('');
+        } catch (e) {}
+    }
+
+    // Init
+    initTrafficChart();
+    loadKPIs();
+    loadAlgorithms();
+    loadTopUsers();
+    loadTopIps();
+    loadRecentActivity();
+
+    // Auto-refresh every 8s
+    setInterval(loadKPIs, 8000);
+</script>
+</body>
+</html>

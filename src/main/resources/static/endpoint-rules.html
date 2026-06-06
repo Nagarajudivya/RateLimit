@@ -1,39 +1,150 @@
+<!--<!DOCTYPE html>-->
+<!--<html>-->
+<!--<head>-->
+<!--    <title>Endpoint Rules</title>-->
+<!--</head>-->
+<!--<body>-->
+
+<!--<h1>Endpoint Rule Management</h1>-->
+
+<!--<input id="endpoint"-->
+<!--       placeholder="/api/payments">-->
+
+<!--<input id="limitCount"-->
+<!--       type="number"-->
+<!--       placeholder="Limit">-->
+
+<!--<input id="windowSeconds"-->
+<!--       type="number"-->
+<!--       placeholder="Window">-->
+
+<!--<select id="algorithm">-->
+<!--    <option>TOKEN_BUCKET</option>-->
+<!--    <option>SLIDING_WINDOW</option>-->
+<!--</select>-->
+
+<!--<button onclick="createRule()">-->
+<!--    Create Rule-->
+<!--</button>-->
+
+<!--<hr>-->
+
+<!--<button onclick="loadRules()">-->
+<!--    Load Rules-->
+<!--</button>-->
+
+<!--<pre id="result"></pre>-->
+
+<!--<script src="endpoint-rules.js"></script>-->
+
+<!--</body>-->
+<!--</html>-->
+
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Endpoint Rules</title>
+
+    <link rel="stylesheet" href="endpoint-rules.css">
 </head>
 <body>
 
-<h1>Endpoint Rule Management</h1>
+<div class="container">
 
-<input id="endpoint"
-       placeholder="/api/payments">
+    <div class="header">
+        <div>
+            <h1>Endpoint Rules</h1>
+            <p>Manage API Rate Limiting Rules</p>
+        </div>
+    </div>
 
-<input id="limitCount"
-       type="number"
-       placeholder="Limit">
+    <!-- Create Rule Card -->
+    <div class="card">
 
-<input id="windowSeconds"
-       type="number"
-       placeholder="Window">
+        <h2>Create Endpoint Rule</h2>
 
-<select id="algorithm">
-    <option>TOKEN_BUCKET</option>
-    <option>SLIDING_WINDOW</option>
-</select>
+        <div class="form-grid">
 
-<button onclick="createRule()">
-    Create Rule
-</button>
+            <div class="input-group">
+                <label>Endpoint</label>
+                <input id="endpoint" placeholder="/api/payments">
+            </div>
 
-<hr>
+            <div class="input-group">
+                <label>Limit Count</label>
+                <input id="limitCount" type="number" placeholder="100">
+            </div>
 
-<button onclick="loadRules()">
-    Load Rules
-</button>
+            <div class="input-group">
+                <label>Window Seconds</label>
+                <input id="windowSeconds" type="number" placeholder="60">
+            </div>
 
-<pre id="result"></pre>
+            <div class="input-group">
+                <label>Algorithm</label>
+
+                <select id="algorithm">
+                    <option>TOKEN_BUCKET</option>
+                    <option>SLIDING_WINDOW</option>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="button-group">
+            <button
+                    class="btn btn-primary"
+                    onclick="createRule()">
+                Create Rule
+            </button>
+
+            <button
+                    class="btn btn-secondary"
+                    onclick="loadRules()">
+                Refresh
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Rules Table -->
+
+    <div class="card table-card">
+
+        <div class="table-header">
+            <h2>Configured Rules</h2>
+        </div>
+
+        <table>
+
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Endpoint</th>
+                <th>Limit</th>
+                <th>Window</th>
+                <th>Algorithm</th>
+            </tr>
+            </thead>
+
+            <tbody id="rulesTable">
+
+            <tr>
+                <td colspan="5" class="loading">
+                    Loading...
+                </td>
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
 
 <script src="endpoint-rules.js"></script>
 

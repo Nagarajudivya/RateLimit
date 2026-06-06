@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rules — RateShield</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app-layout">
+    <div id="sidebar-mount"></div>
+    <div class="main-content">
+        <div id="header-mount"></div>
+        <main class="page-body">
+
+            <!-- Page header with action -->
+            <div class="flex-between" style="margin-bottom:22px">
+                <div>
+                    <h2 style="font-size:18px;font-weight:600;color:var(--c-text-1);letter-spacing:-.3px">Rate Limit Rules</h2>
+                    <p style="font-size:13px;color:var(--c-text-3);margin-top:3px">Manage token bucket and sliding window policies</p>
+                </div>
+                <button class="btn btn-primary" onclick="openModal('create-rule-modal')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    New Rule
+                </button>
+            </div>
+
+            <!-- Assign Rule Card (inline utility) -->
+            <div class="card animate-in" style="margin-bottom:20px;background:linear-gradient(135deg,#F0FDF4,#ECFDF5);border-color:rgba(34,197,94,.2);">
+                <div class="card-header" style="margin-bottom:12px">
+                    <div>
+                        <div class="section-title" style="color:var(--c-primary-dark)">Assign Rule to User</div>
+                        <div class="section-subtitle">Override a user's rate limiting policy dynamically</div>
+                    </div>
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--c-primary)" stroke-width="1.8"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;">
+                    <div class="form-group" style="margin:0">
+                        <label class="form-label">User ID</label>
+                        <input class="form-input" id="assign-user-id" placeholder="e.g. user123">
+                    </div>
+                    <div class="form-group" style="margin:0">
+                        <label class="form-label">Rule ID</label>
+                        <input class="form-input" id="assign-rule-id" type="number" placeholder="e.g. 1">
+                    </div>
+                    <button class="btn btn-primary" onclick="assignRule()">Assign</button>
+                </div>
+                <div id="assign-result" style="margin-top:12px;font-size:13px;"></div>
+            </div>
+
+            <!-- Lookup Card -->
+            <div class="card animate-in animate-in-1" style="margin-bottom:22px;padding:16px 20px;">
+                <div style="display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end;">
+                    <div class="form-group" style="margin:0">
+                        <label class="form-label">Lookup rule for User ID</label>
+                        <input class="form-input" id="lookup-user-id" placeholder="Enter user ID to look up their active rule">
+                    </div>
+                    <button class="btn btn-ghost" onclick="lookupRule()">Look up</button>
+                </div>
+                <div id="lookup-result" style="margin-top:12px;font-size:13px;"></div>
+            </div>
+
+            <!-- Rules grid -->
+            <div class="rules-grid animate-in animate-in-2" id="rules-grid">
+                <!-- skeleton -->
+                <div class="rule-card"><div class="skeleton" style="height:16px;width:60%;margin-bottom:8px"></div><div class="skeleton" style="height:12px;width:40%;margin-bottom:16px"></div><div class="skeleton" style="height:32px;width:100%"></div></div>
+                <div class="rule-card"><div class="skeleton" style="height:16px;width:50%;margin-bottom:8px"></div><div class="skeleton" style="height:12px;width:35%;margin-bottom:16px"></div><div class="skeleton" style="height:32px;width:100%"></div></div>
+                <div class="rule-card"><div class="skeleton" style="height:16px;width:55%;margin-bottom:8px"></div><div class="skeleton" style="height:12px;width:45%;margin-bottom:16px"></div><div class="skeleton" style="height:32px;width:100%"></div></div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<!-- Create Rule Modal -->
+<div class="modal-overlay" id="create-rule-modal" onclick="if(event.target===this)closeModal('create-rule-modal')">
+    <div class="modal">
+        <div class="modal-header">
+            <div>
+                <div class="modal-title">Create Rate Limit Rule</div>
+                <div class="modal-sub">Define a new policy for users or endpoints</div>
+            </div>
+            <button class="modal-close" onclick="closeModal('create-rule-modal')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Rule Name</label>
+            <input class="form-input" id="new-rule-name" placeholder="e.g. Standard API Limit">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Algorithm</label>
+            <select class="form-select" id="new-rule-algo">
+                <option value="TOKEN_BUCKET">Token Bucket</option>
+                <option value="SLIDING_WINDOW">Sliding Window</option>
+            </select>
+        </div>
+        <div class="form-row">
+            <div class="form-group" style="margin:0">
+                <label class="form-label">Limit Count</label>
+                <input class="form-input" id="new-rule-limit" type="number" placeholder="e.g. 100" min="1">
+            </div>
+            <div class="form-group" style="margin:0">
+                <label class="form-label">Window (seconds)</label>
+                <input class="form-input" id="new-rule-window" type="number" placeholder="e.g. 60" min="1">
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="closeModal('create-rule-modal')">Cancel</button>
+            <button class="btn btn-primary" id="save-rule-btn" onclick="saveRule()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Create Rule
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="toast-container" class="toast-container"></div>
+<script src="app.js"></script>
+<script>
+    document.getElementById('sidebar-mount').innerHTML = buildSidebar('rules');
+    document.getElementById('header-mount').innerHTML  = buildHeader('Rules', 'Configure rate limiting policies and assign them to users');
+
+    const ALGO_COLORS = { TOKEN_BUCKET: '#22C55E', SLIDING_WINDOW: '#3B82F6', DEFAULT: '#94A3B8' };
+
+    async function loadRules() {
+        try {
+            const rules = await Endpoints.rules();
+            const grid = document.getElementById('rules-grid');
+            if (!rules.length) {
+                grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><div class="empty-state-title">No rules yet</div><div class="empty-state-sub">Create your first rate limiting rule above</div></div>`;
+                return;
+            }
+            grid.innerHTML = rules.map(rule => {
+                const color = ALGO_COLORS[rule.algorithm] || ALGO_COLORS.DEFAULT;
+                const algoLabel = fmtAlgo(rule.algorithm);
+                return `
+          <div class="rule-card animate-in" style="padding-left:24px;">
+            <div class="rule-card-accent" style="--rule-color:${color}"></div>
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;">
+              <div>
+                <div class="rule-name">${rule.ruleName || 'Unnamed Rule'}</div>
+                <div class="rule-meta">ID: ${rule.id}</div>
+              </div>
+              <span class="chip" style="background:${color}18;color:${color};border:1px solid ${color}30">${algoLabel}</span>
+            </div>
+            <div class="rule-stats">
+              <div class="rule-stat">
+                <span class="rule-stat-label">Limit</span>
+                <span class="rule-stat-value">${(rule.limitCount || '—').toLocaleString()}</span>
+              </div>
+              <div class="rule-stat" style="border-left:1px solid var(--c-border);padding-left:16px">
+                <span class="rule-stat-label">Window</span>
+                <span class="rule-stat-value">${rule.windowSeconds || '—'}s</span>
+              </div>
+              <div class="rule-stat" style="border-left:1px solid var(--c-border);padding-left:16px">
+                <span class="rule-stat-label">Rate</span>
+                <span class="rule-stat-value">${rule.limitCount && rule.windowSeconds ? Math.round(rule.limitCount / rule.windowSeconds) + '/s' : '—'}</span>
+              </div>
+            </div>
+          </div>`;
+            }).join('');
+        } catch (e) {
+            toast('Failed to load rules: ' + e.message, 'danger');
+        }
+    }
+
+    async function saveRule() {
+        const name = document.getElementById('new-rule-name').value.trim();
+        const algo = document.getElementById('new-rule-algo').value;
+        const limit = parseInt(document.getElementById('new-rule-limit').value);
+        const window = parseInt(document.getElementById('new-rule-window').value);
+
+        if (!name || isNaN(limit) || isNaN(window)) {
+            toast('Please fill all fields', 'warning'); return;
+        }
+
+        const btn = document.getElementById('save-rule-btn');
+        setLoading(btn, true, 'Creating…');
+        try {
+            await Endpoints.createRule({ ruleName: name, algorithm: algo, limitCount: limit, windowSeconds: window });
+            toast('Rule created successfully!', 'success');
+            closeModal('create-rule-modal');
+            ['new-rule-name','new-rule-limit','new-rule-window'].forEach(id => document.getElementById(id).value = '');
+            loadRules();
+        } catch (e) {
+            toast('Failed to create rule: ' + e.message, 'danger');
+        } finally {
+            setLoading(btn, false);
+        }
+    }
+
+    async function assignRule() {
+        const userId = document.getElementById('assign-user-id').value.trim();
+        const ruleId = parseInt(document.getElementById('assign-rule-id').value);
+        if (!userId || isNaN(ruleId)) { toast('Enter both User ID and Rule ID', 'warning'); return; }
+        try {
+            const res = await Endpoints.assignRule({ userId, ruleId });
+            document.getElementById('assign-result').innerHTML =
+                `<span class="chip allowed">✓ Rule ${ruleId} assigned to ${userId}</span>`;
+            toast('Rule assigned!', 'success');
+        } catch (e) {
+            toast('Assignment failed: ' + e.message, 'danger');
+        }
+    }
+
+    async function lookupRule() {
+        const userId = document.getElementById('lookup-user-id').value.trim();
+        if (!userId) { toast('Enter a User ID', 'warning'); return; }
+        try {
+            const res = await Endpoints.dynamicRule(userId);
+            const color = ALGO_COLORS[res.rule?.algorithm] || ALGO_COLORS.DEFAULT;
+            document.getElementById('lookup-result').innerHTML = `
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--c-surface-2);border-radius:var(--r-md);border:1px solid var(--c-border);">
+          <span style="font-weight:500;color:var(--c-text-1)">${userId}</span>
+          <span style="color:var(--c-text-3)">→</span>
+          <span class="chip" style="background:${color}18;color:${color};border:1px solid ${color}30">${fmtAlgo(res.rule?.algorithm)}</span>
+          <span style="color:var(--c-text-2);font-size:12px">${res.rule?.ruleName || '—'}</span>
+          <span style="margin-left:auto;font-size:12px;color:var(--c-text-3)">${res.rule?.limitCount || 0} req / ${res.rule?.windowSeconds || 0}s</span>
+        </div>`;
+        } catch (e) {
+            document.getElementById('lookup-result').innerHTML =
+                `<span class="chip neutral">No rule assigned to "${userId}"</span>`;
+        }
+    }
+
+    loadRules();
+</script>
+</body>
+</html>
